@@ -1,0 +1,38 @@
+application:
+  name: redash
+  pods:
+  - name: server
+    image: redash/redash:latest
+    path: /
+    servicePorts:
+    - 5000
+    vars:
+      REDASH_DATABASE_URL: "postgresql://redash:redash@postgres.pod:5432/redash"
+      REDASH_REDIS_URL: "redis://redis.pod:6379/0"
+      REDASH_SECRET_KEY: "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4"
+      REDASH_COOKIE_SECRET: "e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+      PYTHONUNBUFFERED: "0"
+    volumes:
+    - name: redash-data
+      mountPath: /app/data
+      size: 5Gi
+  - name: postgres
+    image: postgres:16-alpine
+    servicePorts:
+    - 5432
+    vars:
+      POSTGRES_DB: redash
+      POSTGRES_USER: redash
+      POSTGRES_PASSWORD: redash
+    volumes:
+    - name: redash-db
+      mountPath: /var/lib/postgresql/data
+      size: 5Gi
+  - name: redis
+    image: redis:7-alpine
+    servicePorts:
+    - 6379
+    volumes:
+    - name: redash-redis
+      mountPath: /data
+      size: 2Gi
