@@ -4,6 +4,10 @@ application:
   - name: server
     image: redash/redash:latest
     path: /
+    # Redash needs its tables created once before /login works (without it /ping is
+    # 200 but /login 500s on the missing org/settings tables). create_db is idempotent
+    # (create-if-not-exists), so running it on every boot self-heals and is safe.
+    command: 'sh -c "/app/bin/docker-entrypoint create_db && exec /app/bin/docker-entrypoint server"'
     servicePorts:
     - 5000
     vars:
